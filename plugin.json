@@ -2,7 +2,7 @@
   "id": "workspace-customizations",
   "name": "Workspace Customizations",
   "description": "Tools and settings for your Mattermost workspace.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "homepage_url": "https://dlrb.ir",
   "support_url": "https://dlrb.ir",
   "icon_path": "assets/starter-template-icon.svg",

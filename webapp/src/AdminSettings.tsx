@@ -5,6 +5,7 @@ import React from 'react';
 
 export interface IframeItem {
     id: string;
+    enabled?: boolean;
     title: string;
     url: string;
     iconType: 'fa' | 'image' | 'text';
@@ -34,6 +35,7 @@ export const AdminSettings: React.FC<Props> = ({
             ...items,
             {
                 id: Array.from(window.crypto.getRandomValues(new Uint32Array(2))).join('-'),
+                enabled: true,
                 title: 'New App',
                 url: '',
                 iconType: 'fa',
@@ -69,6 +71,16 @@ export const AdminSettings: React.FC<Props> = ({
                         gap: '8px',
                     }}
                 >
+                    <label style={{gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                        <input
+                            type='checkbox'
+                            aria-label={item.title ? `Enabled for ${item.title}` : 'Enabled'}
+                            checked={item.enabled !== false}
+                            disabled={disabled}
+                            onChange={(e) => updateItem(idx, {enabled: e.target.checked})}
+                        />
+                        {'Enabled'}
+                    </label>
                     <input
                         className='form-control'
                         aria-label='Title'

@@ -2,6 +2,7 @@ package main
 
 type IframeItem struct {
 	ID          string `json:"id"`
+	Enabled     *bool  `json:"enabled,omitempty"`
 	Title       string `json:"title"`
 	URL         string `json:"url"`
 	IconType    string `json:"iconType"`    // "fa" | "image" | "text"

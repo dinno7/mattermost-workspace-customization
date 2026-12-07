@@ -23,6 +23,8 @@ Open **System Console → Plugins → Workspace Customizations**. Under **App La
 3. Choose a placement and an **Open in** mode.
 4. Click **Save**.
 
+Launchers are enabled by default. To hide a launcher and keep its settings, clear its **Enabled** checkbox and save.
+
 | Placement | Where to find it |
 | --- | --- |
 | Channel Header | In the channel header. If this plugin also has entries in the enabled App Bar, open the channel name menu and select **More actions**. |

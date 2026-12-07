@@ -82,6 +82,9 @@ func (p *Plugin) OnConfigurationChange() error {
 
 	valid := make([]IframeItem, 0, len(cfg.Iframes))
 	for _, item := range cfg.Iframes {
+		if item.Enabled != nil && !*item.Enabled {
+			continue
+		}
 		if !isWebURL(item.URL) {
 			continue
 		}
