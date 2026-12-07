@@ -1,8 +1,10 @@
 package main
 
 import (
+	"net/url"
 	"reflect"
 
+	"github.com/mattermost/mattermost/server/public/model"
 	"github.com/pkg/errors"
 )
 
@@ -18,12 +20,13 @@ import (
 // If you add non-reference types to your configuration struct, be sure to rewrite Clone as a deep
 // copy appropriate for your types.
 type configuration struct {
+	Iframes []IframeItem `json:"iframes"`
 }
 
 // Clone shallow copies the configuration. Your implementation may require a deep copy if
 // your configuration has reference types.
 func (c *configuration) Clone() *configuration {
-	var clone = *c
+	clone := *c
 	return &clone
 }
 
@@ -70,14 +73,34 @@ func (p *Plugin) setConfiguration(configuration *configuration) {
 
 // OnConfigurationChange is invoked when configuration changes may have been made.
 func (p *Plugin) OnConfigurationChange() error {
-	var configuration = new(configuration)
+	cfg := new(configuration)
 
 	// Load the public configuration fields from the Mattermost server configuration.
-	if err := p.API.LoadPluginConfiguration(configuration); err != nil {
+	if err := p.API.LoadPluginConfiguration(cfg); err != nil {
 		return errors.Wrap(err, "failed to load plugin configuration")
 	}
 
-	p.setConfiguration(configuration)
+	valid := make([]IframeItem, 0, len(cfg.Iframes))
+	for _, item := range cfg.Iframes {
+		if !isWebURL(item.URL) {
+			continue
+		}
+		if item.IconType == "image" && !isWebURL(item.IconValue) {
+			item.IconValue = ""
+		}
+		valid = append(valid, item)
+	}
+	cfg.Iframes = valid
 
+	changed := !reflect.DeepEqual(p.getConfiguration().Iframes, cfg.Iframes)
+	p.setConfiguration(cfg)
+	if changed {
+		p.API.PublishWebSocketEvent("config_updated", nil, &model.WebsocketBroadcast{})
+	}
 	return nil
+}
+
+func isWebURL(value string) bool {
+	u, err := url.Parse(value)
+	return err == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Hostname() != "" && u.User == nil
 }

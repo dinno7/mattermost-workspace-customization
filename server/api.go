@@ -1,14 +1,14 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 
 	"github.com/gorilla/mux"
 	"github.com/mattermost/mattermost/server/public/plugin"
 )
 
-// ServeHTTP demonstrates a plugin that handles HTTP requests by greeting the world.
-// The root URL is currently <siteUrl>/plugins/com.mattermost.plugin-starter-template/api/v1/. Replace com.mattermost.plugin-starter-template with the plugin ID.
+// ServeHTTP handles requests routed to this plugin by Mattermost.
 func (p *Plugin) ServeHTTP(c *plugin.Context, w http.ResponseWriter, r *http.Request) {
 	router := mux.NewRouter()
 
@@ -18,8 +18,21 @@ func (p *Plugin) ServeHTTP(c *plugin.Context, w http.ResponseWriter, r *http.Req
 	apiRouter := router.PathPrefix("/api/v1").Subrouter()
 
 	apiRouter.HandleFunc("/hello", p.HelloWorld).Methods(http.MethodGet)
+	apiRouter.HandleFunc("/iframes", p.serveIframes).Methods(http.MethodGet)
 
 	router.ServeHTTP(w, r)
+}
+
+func (p *Plugin) serveIframes(w http.ResponseWriter, r *http.Request) {
+	items := p.getConfiguration().Iframes
+	if items == nil {
+		items = []IframeItem{}
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	if err := json.NewEncoder(w).Encode(items); err != nil {
+		p.API.LogError("Failed to write iframe settings", "error", err)
+	}
 }
 
 func (p *Plugin) MattermostAuthorizationRequired(next http.Handler) http.Handler {
