@@ -7,5 +7,5 @@ type IframeItem struct {
 	IconType    string `json:"iconType"`    // "fa" | "image" | "text"
 	IconValue   string `json:"iconValue"`   // e.g. "fa-clipboard", "https://.../icon.svg", or "Reports"
 	Placement   string `json:"placement"`   // "channel_header" | "app_bar" | "main_menu"
-	DisplayMode string `json:"displayMode"` // "rhs" | "modal"
+	DisplayMode string `json:"displayMode"` // "rhs" | "modal" | "current_tab" | "new_tab"
 }

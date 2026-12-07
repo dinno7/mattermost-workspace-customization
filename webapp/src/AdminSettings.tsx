@@ -10,7 +10,7 @@ export interface IframeItem {
     iconType: 'fa' | 'image' | 'text';
     iconValue: string;
     placement: 'channel_header' | 'app_bar' | 'main_menu';
-    displayMode: 'rhs' | 'modal';
+    displayMode: 'rhs' | 'modal' | 'current_tab' | 'new_tab';
 }
 
 interface Props {
@@ -79,7 +79,7 @@ export const AdminSettings: React.FC<Props> = ({
                     />
                     <input
                         className='form-control'
-                        aria-label='Embedded app URL'
+                        aria-label='App URL'
                         placeholder='https://internal.company.com'
                         value={item.url}
                         disabled={disabled}
@@ -138,6 +138,8 @@ export const AdminSettings: React.FC<Props> = ({
                         >
                             <option value='rhs'>{'Right-Hand Sidebar'}</option>
                             <option value='modal'>{'Modal Overlay'}</option>
+                            <option value='current_tab'>{'Current Browser Tab'}</option>
+                            <option value='new_tab'>{'New Browser Tab'}</option>
                         </select>
                         <button
                             type='button'
@@ -158,7 +160,7 @@ export const AdminSettings: React.FC<Props> = ({
                     disabled={disabled}
                     onClick={addItem}
                 >
-                    {'+ Add Embedded App'}
+                    {'+ Add App'}
                 </button>
             </div>
         </div>

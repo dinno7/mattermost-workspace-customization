@@ -1,10 +1,10 @@
 {
-  "id": "com.mattermost.plugin-starter-template",
-  "name": "Minimal mattermost customization",
-  "description": "Embed internal web apps inside Mattermost, add external link icons.",
-  "version": "1.0.1",
-  "homepage_url": "https://sayaskycraft.ir",
-  "support_url": "https://sayaskycraft.ir",
+  "id": "workspace-customizations",
+  "name": "Workspace Customizations",
+  "description": "Tools and settings for your Mattermost workspace.",
+  "version": "1.1.0",
+  "homepage_url": "https://dlrb.ir",
+  "support_url": "https://dlrb.ir",
   "icon_path": "assets/starter-template-icon.svg",
   "min_server_version": "10.12.0",
   "server": {
@@ -18,13 +18,13 @@
   },
   "settings_schema": {
     "footer": "",
-    "header": "Add embedded web apps and choose where users launch them.",
+    "header": "Manage custom features for your Mattermost workspace.",
     "settings": [
       {
         "key": "Iframes",
-        "display_name": "Embedded Apps",
+        "display_name": "App Launchers",
         "type": "custom",
-        "help_text": "Add one or more web apps to embed inside Mattermost."
+        "help_text": "Add one or more apps to open inside Mattermost or in a browser tab."
       }
     ]
   }

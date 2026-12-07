@@ -10,16 +10,19 @@ import type {PluginRegistry} from './types/mattermost-webapp';
 
 test('registers saved apps and removes launchers deleted in System Console', async () => {
     const registerPlugin = jest.fn();
+    const assign = jest.fn();
+    const open = jest.fn();
     Object.defineProperty(globalThis, 'window', {
-        value: {registerPlugin, publicPath: '/office/static/'},
+        value: {registerPlugin, publicPath: '/office/static/', location: {assign}, open},
     });
 
     const header = {placement: 'channel_header', displayMode: 'rhs', iconType: 'text', iconValue: 'Reports', title: 'Reports'};
     const appBar = {placement: 'app_bar', displayMode: 'modal', iconType: 'image', iconValue: 'https://wiki.example/icon.png', title: 'Wiki'};
-    const teamMenu = {placement: 'main_menu', displayMode: 'modal', iconType: 'text', iconValue: 'Handbook', title: 'Handbook'};
+    const teamMenu = {placement: 'main_menu', displayMode: 'current_tab', iconType: 'text', iconValue: 'Handbook', title: 'Handbook', url: 'https://handbook.example'};
+    const newTab = {...appBar, displayMode: 'new_tab', url: 'https://wiki.example'};
     const fetch = jest.fn().
         mockResolvedValueOnce({ok: true, json: () => [header, appBar, teamMenu]}).
-        mockResolvedValueOnce({ok: true, json: () => [appBar]}).
+        mockResolvedValueOnce({ok: true, json: () => [newTab]}).
         mockResolvedValueOnce({ok: true, json: () => []});
     globalThis.fetch = fetch;
 
@@ -51,6 +54,10 @@ test('registers saved apps and removes launchers deleted in System Console', asy
     expect(registry.registerAdminConsoleCustomSetting).toHaveBeenCalledWith('iframes', expect.any(Function));
     expect(registry.registerAppBarComponent).toHaveBeenCalledWith(appBar.iconValue, expect.any(Function), appBar.title);
     expect(registry.registerMainMenuAction).toHaveBeenCalledWith('Handbook', expect.any(Function), expect.anything());
+    const [, openHandbook] = registry.registerMainMenuAction.mock.calls[0];
+    expect(assign).not.toHaveBeenCalled();
+    openHandbook();
+    expect(assign).toHaveBeenCalledWith(teamMenu.url);
     const [, openReports] = registry.registerChannelHeaderMenuAction.mock.calls[0];
     openReports();
     expect(dispatch).toHaveBeenCalledWith({type: 'toggle'});
@@ -62,6 +69,11 @@ test('registers saved apps and removes launchers deleted in System Console', asy
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(registry.registerAppBarComponent).toHaveBeenCalledTimes(1);
     expect(registry.registerChannelHeaderButtonAction).toHaveBeenCalledWith(expect.anything(), expect.any(Function), 'Wiki', 'Wiki');
+    const [, openWiki] = registry.registerChannelHeaderButtonAction.mock.calls[0];
+    expect(open).not.toHaveBeenCalled();
+    openWiki();
+    expect(open).toHaveBeenCalledWith(newTab.url, '_blank', 'noopener');
+    expect(registry.registerRightHandSidebarComponent).toHaveBeenCalledTimes(1);
 
     refresh();
     await new Promise((resolve) => setTimeout(resolve, 0));

@@ -40,7 +40,7 @@ func TestIframeSettings(t *testing.T) {
 	api.On("LoadPluginConfiguration", mock.Anything).Run(func(args mock.Arguments) {
 		args.Get(0).(*configuration).Iframes = []IframeItem{
 			{ID: "reports", Title: "Reports", URL: "https://reports.example", Placement: "channel_header", DisplayMode: "rhs", IconType: "text", IconValue: "Reports"},
-			{ID: "wiki", Title: "Wiki", URL: "https://wiki.example", Placement: "main_menu", DisplayMode: "modal", IconType: "image", IconValue: "https://wiki.example/icon.png"},
+			{ID: "wiki", Title: "Wiki", URL: "https://wiki.example", Placement: "main_menu", DisplayMode: "new_tab", IconType: "image", IconValue: "https://wiki.example/icon.png"},
 			{ID: "invalid", URL: "file:///example"},
 		}
 	}).Return(nil).Twice()
@@ -61,6 +61,6 @@ func TestIframeSettings(t *testing.T) {
 	require.Equal(t, http.StatusOK, w.Code)
 	assert.JSONEq(t, `[
 		{"id":"reports","title":"Reports","url":"https://reports.example","placement":"channel_header","displayMode":"rhs","iconType":"text","iconValue":"Reports"},
-		{"id":"wiki","title":"Wiki","url":"https://wiki.example","placement":"main_menu","displayMode":"modal","iconType":"image","iconValue":"https://wiki.example/icon.png"}
+		{"id":"wiki","title":"Wiki","url":"https://wiki.example","placement":"main_menu","displayMode":"new_tab","iconType":"image","iconValue":"https://wiki.example/icon.png"}
 	]`, w.Body.String())
 }

@@ -131,7 +131,7 @@ class IframeHubPlugin {
         const refresh = () => {
             this.syncIframes(registry, store).catch((error) => {
                 // eslint-disable-next-line no-console
-                console.error('Could not load embedded apps', error);
+                console.error('Could not load app launchers', error);
             });
         };
         registry.registerWebSocketEventHandler(configEvent, refresh);
@@ -175,13 +175,27 @@ class IframeHubPlugin {
         const hasAppBarItems = appBarEnabled && items.some((item) => item.placement === 'app_bar');
         this.clearLaunchers(registry);
         for (const item of items) {
-            let onTrigger = () => openModal(item);
-            if (item.displayMode !== 'modal') {
+            let onTrigger: () => void;
+            switch (item.displayMode) {
+            case 'current_tab':
+                onTrigger = () => window.location.assign(item.url);
+                break;
+            case 'new_tab':
+                onTrigger = () => {
+                    window.open(item.url, '_blank', 'noopener');
+                };
+                break;
+            case 'modal':
+                onTrigger = () => openModal(item);
+                break;
+            default: {
                 const rhs = registry.registerRightHandSidebarComponent(() => <IframeFrame item={item}/>, item.title);
                 this.registeredIds.push(rhs.id);
                 onTrigger = () => {
                     store.dispatch(rhs.toggleRHSPlugin);
                 };
+                break;
+            }
             }
 
             const icon = <TriggerIcon item={item}/>;
