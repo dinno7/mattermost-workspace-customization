@@ -1,0 +1,57 @@
+name: Release plugin
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: plugin-release
+
+jobs:
+  release:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: webapp/package-lock.json
+
+      - name: Install webapp dependencies
+        env:
+          # The lockfile resolves redux-offline over SSH, but the runner has no SSH key.
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: url.https://github.com/.insteadOf
+          GIT_CONFIG_VALUE_0: ssh://git@github.com/
+        run: npm ci --prefix webapp
+
+      - name: Test and package plugin
+        run: make manifest-check test dist
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -er '.version | strings | select(length > 0)' plugin.json)
+          tag="v$version"
+          plugin_id=$(jq -er '.id' plugin.json)
+          bundle="dist/$plugin_id-$version.tar.gz"
+          test -s "$bundle"
+
+          if tagged_commit=$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}") && [[ "$tagged_commit" != "$GITHUB_SHA" ]]; then
+            echo "Tag $tag already points to a different commit." >&2
+            exit 1
+          fi
+
+          gh release create "$tag" "$bundle" --target "$GITHUB_SHA" --title "$tag" --generate-notes

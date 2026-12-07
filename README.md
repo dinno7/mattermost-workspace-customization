@@ -8,9 +8,9 @@ Workspace Customizations is a Mattermost plugin for adding workspace tools. Its 
 
 ## Install
 
-1. Build the bundle with `make dist` using the prerequisites below.
+1. Download `workspace-customizations-<version>.tar.gz` from [GitHub Releases](https://github.com/dinno7/mattermost-workspace-customization/releases) or build it locally with `make dist`.
 2. As a system admin, open **System Console → Plugins → Plugin Management**. Enable plugins and allow uploads for custom plugin bundles. [Mattermost plugin installation guide](https://docs.mattermost.com/administration-guide/configure/manage-plugins#plugin-upload)
-3. Upload `dist/workspace-customizations-<version>.tar.gz` and enable **Workspace Customizations**.
+3. Upload the `.tar.gz` bundle and enable **Workspace Customizations**.
 
 If you installed an earlier build under a different plugin ID, copy its settings entry under `PluginSettings.Plugins` to `workspace-customizations` before removing the old plugin. Disable the old plugin before enabling the new one to avoid duplicate launchers.
 
@@ -60,6 +60,12 @@ Use Go 1.22 or later with the toolchain specified in `go.mod`, Node.js 20.11 fro
 For `make deploy`, enable plugin uploads and use Mattermost local mode or set `MM_SERVICESETTINGS_SITEURL` and `MM_ADMIN_TOKEN` in your shell.
 
 The plugin manifest and System Console schema live in `plugin.json`. Server hooks and HTTP handlers live in `server/`, and the settings editor and launcher registrations live in `webapp/src/`. See [Repository Guidelines](AGENTS.md) for contributor conventions.
+
+## Release
+
+1. Set the release version in `plugin.json` and merge the changes into `main`.
+2. On GitHub, open **Actions → Release plugin → Run workflow**, select `main`, and run it.
+3. After the tests and build pass, download the Mattermost bundle from the new `v<version>` release.
 
 ## License
 
